@@ -17,7 +17,7 @@ sig
 end
 ```
 
-## Example
+## Usage example
 
 ```sml
 val state = Atmosphere.atUSSA1976 0.0
@@ -28,6 +28,33 @@ val sos = Atmosphere.speedOfSound 288.15
 
 val alt = Atmosphere.pressureAltitude 22000.0
 (* => ~11500 m *)
+```
+
+## Example
+
+`make example` builds and runs [`examples/demo.sml`](examples/demo.sml), which
+prints sea-level and tropopause atmospheric states, the speed of sound at
+288.15 K, the pressure altitude for 22000 Pa via bisection, and a
+geopotential/geometric altitude round trip (output is byte-identical
+under MLton and Poly/ML):
+
+```
+Sea level (h = 0.000 m):
+  tempK       = 288.150
+  pressurePa  = 101325.000
+  densityKgM3 = 1.225
+Tropopause (h = 11000.000 m):
+  tempK       = 216.650
+  pressurePa  = 22632.064
+  densityKgM3 = 0.364
+
+Speed of sound at 288.15 K = 340.294 m/s
+
+Pressure altitude for 22000 Pa = 11179.600 m
+
+Geopotential/geometric round trip from 10000.0 m geometric:
+  geopotential = 9984.293 m
+  geometric    = 10000.000 m (round trip)
 ```
 
 ## Scope and limitations
