@@ -1,5 +1,7 @@
 # sml-atmosphere
 
+[![CI](https://github.com/sjqtentacles/sml-atmosphere/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-atmosphere/actions/workflows/ci.yml)
+
 Zero-dependency Standard ML library implementing the **US Standard Atmosphere 1976** (USSA1976) model, with geopotential/geometric altitude conversions, speed of sound, and pressure-altitude inversion via bisection.
 
 ## API
