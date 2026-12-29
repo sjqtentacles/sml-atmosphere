@@ -1,7 +1,6 @@
 (* demo.sml - deterministic worked example for the US Standard Atmosphere
    1976 model: sea-level and tropopause states, speed of sound, pressure-
-   altitude inversion via bisection, and a geopotential/geometric altitude
-   round trip. Deterministic: no wall-clock, no unseeded randomness. *)
+   altitude inversion, and a geopotential/geometric altitude round trip. Deterministic: no wall-clock, no unseeded randomness. *)
 
 structure A = Atmosphere
 

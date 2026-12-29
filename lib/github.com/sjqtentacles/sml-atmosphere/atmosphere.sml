@@ -38,17 +38,23 @@ struct
             in build p1 rest (p0 :: acc) end
     in build 101325.0 layerData [] end
 
-  fun atUSSA1976 h =
+  (* The model ends at 86 km geometric (geopotentialOf 86000.0 = 84852.046);
+     the published tables start at -5 km. *)
+  val minAlt = ~5000.0
+  val maxAlt = 84852.05
+
+  (* Last layer (with its base pressure) whose successor does not satisfy
+     `reached`; the first layer when none does. *)
+  fun pickLayer reached =
     let
-      fun pick [] _ = raise Fail "altitude out of range"
-        | pick ((h0, t0, lr) :: rest) (bp :: bps) =
-            (case rest of
-               [] => ((h0, t0, lr), bp)
-             | (h1, _, _) :: _ =>
-                 if h < h1 then ((h0, t0, lr), bp)
-                 else pick rest bps)
-        | pick _ _ = raise Fail "altitude out of range"
-      val ((h0, t0, lr), p0) = pick layerData basePa
+      fun go (cur, []) = cur
+        | go (cur, next :: rest) = if reached next then go (next, rest) else cur
+      val layers = ListPair.zip (layerData, basePa)
+    in go (List.hd layers, List.tl layers) end
+
+  fun stateAt h =
+    let
+      val ((h0, t0, lr), p0) = pickLayer (fn ((h1, _, _), _) => h >= h1)
       val dh = h - h0
       val tempK = t0 + lr * dh
       val pressurePa =
@@ -58,15 +64,28 @@ struct
       val densityKgM3 = pressurePa * M / (Rstar * tempK)
     in {tempK = tempK, pressurePa = pressurePa, densityKgM3 = densityKgM3} end
 
+  (* Written so that NaN fails the test. *)
+  fun atUSSA1976 h =
+    if h >= minAlt andalso h <= maxAlt then stateAt h
+    else raise Fail "altitude out of range"
+
   fun speedOfSound tK = Math.sqrt (gamma * (Rstar / M) * tK)
 
+  val maxPa = #pressurePa (stateAt minAlt)
+  val minPa = #pressurePa (stateAt maxAlt)
+
+  (* Inverse of the barometric formula in the layer holding pPa. *)
   fun pressureAltitude pPa =
-    let
-      fun f h = #pressurePa (atUSSA1976 h) - pPa
-      fun bisect lo hi =
-        if hi - lo < 0.5 then (lo + hi) / 2.0
-        else let val mid = (lo + hi) / 2.0
-             in if f lo * f mid <= 0.0 then bisect lo mid
-                else bisect mid hi end
-    in bisect 0.0 86000.0 end
+    if pPa >= minPa andalso pPa <= maxPa then
+      let
+        val ((h0, t0, lr), p0) = pickLayer (fn (_, p1) => pPa <= p1)
+        val h =
+          if Real.abs lr < 1.0E~12
+          then h0 + Rstar * t0 / (g0 * M) * Math.ln (p0 / pPa)
+          else h0 + t0 / lr * (Math.pow (pPa / p0, ~(Rstar * lr) / (g0 * M)) - 1.0)
+      in
+        (* rounding must not push the result outside atUSSA1976's domain *)
+        if h < minAlt then minAlt else if h > maxAlt then maxAlt else h
+      end
+    else raise Fail "pressure out of range"
 end
