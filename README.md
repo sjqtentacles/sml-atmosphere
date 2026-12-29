@@ -11,7 +11,7 @@ signature ATMOSPHERE =
 sig
   type state = { tempK : real, pressurePa : real, densityKgM3 : real }
 
-  val atUSSA1976      : real -> state   (* geopotential alt m, -5000..84852.05 *)
+  val atUSSA1976      : real -> state   (* geopotential alt m, -5000..86000 *)
   val speedOfSound    : real -> real    (* temp K -> m/s *)
   val pressureAltitude: real -> real    (* Pa -> geopotential alt m *)
   val geopotentialOf  : real -> real    (* geometric m -> geopotential m *)
@@ -61,12 +61,13 @@ Geopotential/geometric round trip from 10000.0 m geometric:
 
 ## Scope and limitations
 
-- Valid geopotential altitude range: **-5 000 to 84 852.05 m** (raises `Fail`
-  outside). The upper end is 86 km *geometric*, where the seven-layer model
-  stops: `geopotentialOf 86000.0`.
+- Valid geopotential altitude range: **-5 000 to 86 000 m** (raises `Fail`
+  outside).
 - Implements all 7 USSA1976 layers with isothermal and gradient sub-layers.
+  They end at 84 852 m (86 km *geometric*); from there to 86 000 m the
+  temperature stays at 186.946 K.
 - `pressureAltitude` is the closed-form inverse, layer by layer; it raises `Fail`
-  for pressures outside the model (about 0.3734 Pa to 177 687 Pa).
+  for pressures outside the model (about 0.3027 Pa to 177 687 Pa).
 - Earth radius constant: 6 356 766 m (as per USSA1976).
 - No humidity, wind, or non-standard day corrections.
 

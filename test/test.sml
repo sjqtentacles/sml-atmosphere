@@ -42,15 +42,19 @@ struct
 
     val () = section "altitude range"
     val () = failsWith "200 km raises Fail" (fn () => Atmosphere.atUSSA1976 200000.0)
-    val () = failsWith "86000 m geopotential raises Fail"
-               (fn () => Atmosphere.atUSSA1976 86000.0)
-    val () = failsWith "just above the top raises Fail"
-               (fn () => Atmosphere.atUSSA1976 (top + 0.01))
+    val () = failsWith "just above 86000 m raises Fail"
+               (fn () => Atmosphere.atUSSA1976 86000.01)
     val () = failsWith "below -5000 m raises Fail"
                (fn () => Atmosphere.atUSSA1976 ~5000.01)
     val () = failsWith "NaN altitude raises Fail" (fn () => Atmosphere.atUSSA1976 nan)
-    val () = close "documented top 84852.05 m is accepted"
-               (186.946, #tempK (Atmosphere.atUSSA1976 84852.05), 0.001)
+    val () = close "documented top 86000 m is accepted and isothermal"
+               (186.946, (#tempK (Atmosphere.atUSSA1976 86000.0)
+                          handle Fail _ => 0.0), 1.0E~6)
+    val () = close "pressure is continuous at 84852 m"
+               (1.0, pAt 84852.0 / pAt 84851.999, 1.0E~6)
+    val () = check "pressure still falls above 84852 m"
+               ((pAt 86000.0 < pAt 85000.0 andalso pAt 85000.0 < pAt 84852.0)
+                handle Fail _ => false)
     val () = close "86 km geometric is 84852.05 m" (84852.05, top, 0.01)
     val () = close "top T" (186.946, #tempK (Atmosphere.atUSSA1976 top), 0.001)
     val () = close "-5000 m T" (320.65, #tempK (Atmosphere.atUSSA1976 ~5000.0), 1.0E~6)
@@ -65,9 +69,9 @@ struct
                           (h, Atmosphere.pressureAltitude (pAt h), 1.0E~4))
                [~5000.0, ~1000.0, 5000.0, 11000.0, 15000.0, 20000.0, 25000.0,
                 32000.0, 40000.0, 47000.0, 49000.0, 51000.0, 60000.0, 71000.0,
-                80000.0, top]
+                80000.0, top, 86000.0]
     val () = check "result at the ends stays in atUSSA1976's range"
-               ((ignore (pAt (Atmosphere.pressureAltitude (pAt top)));
+               ((ignore (pAt (Atmosphere.pressureAltitude (pAt 86000.0)));
                  ignore (pAt (Atmosphere.pressureAltitude (pAt ~5000.0))); true)
                 handle Fail _ => false)
     val () = failsWith "pressure above the range raises Fail"

@@ -19,7 +19,8 @@ struct
     (32000.0, 228.65,  0.0028),
     (47000.0, 270.65,  0.0),
     (51000.0, 270.65, ~0.0028),
-    (71000.0, 214.65, ~0.002)
+    (71000.0, 214.65, ~0.002),
+    (84852.0, 186.946, 0.0)
   ]
 
   (* Barometric formula: pressure at top of layer given base conditions *)
@@ -38,10 +39,11 @@ struct
             in build p1 rest (p0 :: acc) end
     in build 101325.0 layerData [] end
 
-  (* The model ends at 86 km geometric (geopotentialOf 86000.0 = 84852.046);
-     the published tables start at -5 km. *)
+  (* The published tables start at -5 km. The seven gradient/isothermal layers
+     end at 84852 m (86 km geometric); the standard is isothermal from there to
+     91 km geometric, which the last entry of layerData covers. *)
   val minAlt = ~5000.0
-  val maxAlt = 84852.05
+  val maxAlt = 86000.0
 
   (* Last layer (with its base pressure) whose successor does not satisfy
      `reached`; the first layer when none does. *)
